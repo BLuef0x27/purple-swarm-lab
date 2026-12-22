@@ -127,7 +127,7 @@ Splunk UI: `http://127.0.0.1:8000` (user `admin`, password from `.env`). From an
 - [ ] Windows victim + Atomic Red Team
 - [ ] Blue containerized into compose
 - [x] Defensive-swarm design doc ([docs/defensive-swarm-design.md](docs/defensive-swarm-design.md))
-- [ ] Defensive-swarm spike (`blue/swarm/`): correlator + deception controller + propose-only responder, one scored round
+- [x] Defensive-swarm spike (`blue/swarm/`): correlator + deception controller + propose-only responder, one scored round — [blue/swarm/](blue/swarm/)
 - [ ] Write-up: lessons from deploying autonomous agents safely
 
 ## License
