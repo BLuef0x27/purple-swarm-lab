@@ -6,6 +6,8 @@ The red swarm attacks intentionally vulnerable targets, and the arena sends tele
 
 > Lab only. All offensive activity targets containers on an internal Docker network on hardware I own. See [SECURITY.md](SECURITY.md).
 
+> **Direction:** the blue side is evolving from a detector into a *defensive swarm* that out-OODAs offensive swarms (ARTEX-class) — detect the swarm pattern, corrupt the attacker's orientation with deception, and respond at machine speed under governance. Architecture, threat model, governance and the first spike: **[docs/defensive-swarm-design.md](docs/defensive-swarm-design.md)**.
+
 ---
 
 ## Why this exists
@@ -124,6 +126,8 @@ Splunk UI: `http://127.0.0.1:8000` (user `admin`, password from `.env`). From an
 - [ ] First ATT&CK coverage report published
 - [ ] Windows victim + Atomic Red Team
 - [ ] Blue containerized into compose
+- [x] Defensive-swarm design doc ([docs/defensive-swarm-design.md](docs/defensive-swarm-design.md))
+- [ ] Defensive-swarm spike (`blue/swarm/`): correlator + deception controller + propose-only responder, one scored round
 - [ ] Write-up: lessons from deploying autonomous agents safely
 
 ## License
