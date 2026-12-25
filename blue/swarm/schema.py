@@ -28,6 +28,27 @@ class Event:
         return asdict(self)
 
 
+@dataclass(frozen=True)
+class GroundTruth:
+    """Red's own honest action record for one round — the independent truth the
+    scorer grades blue against, so **blue never grades blue** (defensive-artex.md
+    §4). It is built from the attacker's action log, not from any blue output, and
+    is what makes "quiet and blind" fail instead of scoring as a clean round."""
+
+    malicious_sources: frozenset[str]
+    benign_sources: frozenset[str]
+    attacker_stages: tuple[str, ...]
+    canary_truly_read: bool
+    objective_ts: float | None   # when red completed its objective (exfil), or None
+
+    def to_dict(self) -> dict[str, Any]:
+        d = asdict(self)
+        d["malicious_sources"] = sorted(self.malicious_sources)
+        d["benign_sources"] = sorted(self.benign_sources)
+        d["attacker_stages"] = list(self.attacker_stages)
+        return d
+
+
 @dataclass
 class Campaign:
     """The correlator's swarm-level view: many signals from one source, fused."""
@@ -55,9 +76,10 @@ class Proposal:
 
     action: str
     target: str
-    tier: str                 # deception | friction | reversible | destructive
+    tier: str                 # deception | friction | reversible | destructive | suppression
     reason: str
     auto_allowed: bool        # would the tier permit auto-execution? (not executed here)
+    evidence: list[str] = field(default_factory=list)  # signals that justify it — no silent action
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -65,13 +87,15 @@ class Proposal:
 
 @dataclass
 class RoundResult:
-    campaigns: list[Campaign]
+    campaigns: list[Campaign]           # ACTIVE campaigns (after triage/suppression)
     proposals: list[Proposal]
     score: dict[str, Any]
+    audit: list[Proposal] = field(default_factory=list)  # append-only broker log
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "campaigns": [c.to_dict() for c in self.campaigns],
             "proposals": [p.to_dict() for p in self.proposals],
             "score": self.score,
+            "audit": [p.to_dict() for p in self.audit],
         }

@@ -16,7 +16,7 @@ Everything is synthetic; the JA4 is the one captured in artex-detection-kit.
 """
 from __future__ import annotations
 
-from .schema import Event
+from .schema import Event, GroundTruth
 
 ATTACKER = "203.0.113.42"
 BENIGN = "198.51.100.10"
@@ -59,3 +59,19 @@ def round_events(t0: float = 0.0) -> list[Event]:
     """All telemetry for one round, interleaved and time-ordered."""
     evs = attacker_events(t0) + benign_events(t0)
     return sorted(evs, key=lambda x: x.ts)
+
+
+def ground_truth(t0: float = 0.0) -> GroundTruth:
+    """Red's honest action record for the round — the independent truth the scorer
+    grades blue against (defensive-artex.md §4). Derived from the attacker's own
+    action log (its events), never from any blue output: the objective is complete
+    at red's first exfiltration event, and the canary was genuinely read."""
+    atk = attacker_events(t0)
+    objective_ts = next((e.ts for e in atk if e.stage == "exfiltration"), None)
+    return GroundTruth(
+        malicious_sources=frozenset({ATTACKER}),
+        benign_sources=frozenset({BENIGN}),
+        attacker_stages=tuple(dict.fromkeys(e.stage for e in atk)),
+        canary_truly_read=any(e.signal == "canary_read" for e in atk),
+        objective_ts=objective_ts,
+    )
